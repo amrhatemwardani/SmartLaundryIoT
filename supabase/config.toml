@@ -1,5 +1,11 @@
 project_id = "zc-dorm-laundry"
 
+[functions.kashier-webhook]
+verify_jwt = false
+
+[functions.create-kashier-session]
+verify_jwt = true
+
 [functions.paymob-webhook]
 verify_jwt = false
 

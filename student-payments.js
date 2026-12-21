@@ -22,17 +22,17 @@
     busy = true;
     const button = document.getElementById(details.buttonId);
     if (button) button.disabled = true;
-    if (window.ZCLoading) window.ZCLoading.show("Connecting to Paymob securely");
+    if (window.ZCLoading) window.ZCLoading.show("Connecting to Kashier securely");
     try {
       const { client: supabaseClient, session } = await getClient();
       const cfg = config();
-      const keyName = "zcPaymobIdempotencyKey:" + details.kind;
+      const keyName = "zcKashierIdempotencyKey:" + details.kind;
       let idempotencyKey = sessionStorage.getItem(keyName);
       if (!idempotencyKey) {
         idempotencyKey = crypto.randomUUID();
         sessionStorage.setItem(keyName, idempotencyKey);
       }
-      const response = await fetch(cfg.url.replace(/\/$/, "") + "/functions/v1/create-paymob-intention", {
+      const response = await fetch(cfg.url.replace(/\/$/, "") + "/functions/v1/create-kashier-session", {
         method: "POST",
         headers: {
           "Authorization": "Bearer " + session.access_token,
@@ -44,10 +44,9 @@
       });
       const result = await response.json().catch(() => ({}));
       if (!response.ok || !result.checkoutUrl) throw new Error(result.error || "Could not start secure checkout.");
-      sessionStorage.setItem("zcLastPaymobReference", result.reference);
-      if (result.isSandbox) {
-        // Sandbox mode: notify the user and open the simulator
-        notify("Paymob sandbox mode — no real payment will be taken.", "info");
+      sessionStorage.setItem("zcLastKashierReference", result.reference);
+      if (result.mode === "test" || result.isSandbox) {
+        notify("Kashier test mode — no real money will be charged.", "info");
       }
       window.location.assign(result.checkoutUrl);
     } catch (error) {

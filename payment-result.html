@@ -165,7 +165,9 @@
 
   <script>
     (function(){
-      const ref = new URLSearchParams(location.search).get('reference');
+      const urlParams = new URLSearchParams(location.search);
+      const rawRef = urlParams.get('reference') || urlParams.get('merchantOrderId') || '';
+      const ref = rawRef ? rawRef.split('?')[0].trim() : null;
       const icon = document.getElementById('statusIcon');
       const label = document.getElementById('statusLabel');
       const title = document.getElementById('title');
@@ -204,6 +206,7 @@
             detailAr.textContent = 'تم حجز الفترة المحددة وتوليد باركود الدخول (QR Code) لباب غرفة الغسيل.';
           }
 
+          sessionStorage.removeItem('zcKashierIdempotencyKey:' + data.kind);
           sessionStorage.removeItem('zcPaymobIdempotencyKey:' + data.kind);
           window.ZCPayments?.loadWalletBalance();
           button.hidden = true;
@@ -217,6 +220,7 @@
           titleAr.textContent = 'لم تكتمل عملية الدفع أو تم إلغاؤها';
           detail.textContent = 'The server did not confirm this payment. No money was deducted from your wallet or account.';
           detailAr.textContent = 'لم يتم خصم أي مبالغ. يمكنك إعادة المحاولة مجدداً عبر البوابة.';
+          sessionStorage.removeItem('zcKashierIdempotencyKey:' + (data.kind || 'ticket'));
           sessionStorage.removeItem('zcPaymobIdempotencyKey:' + (data.kind || 'ticket'));
         } else {
           icon.innerHTML = '<div class="spinner"></div>';
@@ -224,7 +228,7 @@
           label.textContent = 'WAITING FOR CONFIRMATION · قيد المعالجة';
           title.textContent = 'Payment is still processing';
           titleAr.textContent = 'المعاملة قيد المعالجة في الخادم...';
-          detail.textContent = 'Paymob has not sent a final confirmation yet. We will verify again automatically.';
+          detail.textContent = 'Kashier has not sent a final confirmation yet. We will verify again automatically.';
           detailAr.textContent = 'جاري انتظار وصول إشعار التأكيد التلقائي.';
         }
       }
