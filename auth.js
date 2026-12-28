@@ -59,7 +59,7 @@
     const file=location.pathname.split('/').pop().toLowerCase();
     const required=(file==='student.html'||file==='payment-result.html')?'student'
       : (file==='supervisor.html'||file==='supervisor-schedule.html'||file==='supervisor-students.html')?'supervisor'
-      : (file==='approvals.html'||file==='support-admin.html')?'supervisor'
+      : (file==='approvals.html'||file==='support-admin.html')?'staff'
       : (file==='admin.html'||file.startsWith('admin-'))?'admin'
       : file==='audit.html'?'any':null;
     if(required)validatePage(required,file);

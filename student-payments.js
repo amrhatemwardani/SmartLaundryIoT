@@ -43,7 +43,10 @@
         cache: "no-store",
       });
       const result = await response.json().catch(() => ({}));
-      if (!response.ok || !result.checkoutUrl) throw new Error(result.error || "Could not start secure checkout.");
+      if (!response.ok || !result.checkoutUrl) {
+        sessionStorage.removeItem(keyName);
+        throw new Error(result.error || "Could not start secure checkout.");
+      }
       sessionStorage.setItem("zcLastKashierReference", result.reference);
       if (result.mode === "test" || result.isSandbox) {
         notify("Kashier test mode — no real money will be charged.", "info");
