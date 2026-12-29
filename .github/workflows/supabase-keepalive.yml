@@ -1,0 +1,21 @@
+name: Supabase Keep-Alive
+
+on:
+  schedule:
+    # Runs every 3 days at 09:00 UTC to keep the free-tier Supabase project active
+    - cron: "0 9 */3 * *"
+  workflow_dispatch:
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Ping Supabase Auth health endpoint
+        run: |
+          STATUS=$(curl -sS -o /dev/null -w "%{http_code}" \
+            -H "apikey: ${{ vars.SUPABASE_PUBLISHABLE_KEY }}" \
+            "${{ vars.SUPABASE_URL }}/auth/v1/health")
+          echo "Supabase health HTTP status: $STATUS"
+          if [ "$STATUS" -ne 200 ]; then
+            exit 1
+          fi

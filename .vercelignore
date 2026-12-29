@@ -1,0 +1,16 @@
+aws/
+firebase/
+firmware/
+supabase/
+sources/
+scratch/
+docs/
+scripts/
+.agents/
+.github/
+.pytest_cache/
+node_modules/
+*.sql
+*.py
+*.md
+.env*

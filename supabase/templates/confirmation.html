@@ -1,12 +1,39 @@
 <!doctype html>
 <html lang="en">
-  <body style="margin:0;padding:32px;background:#f4f7f7;font-family:Arial,sans-serif;color:#172e39">
-    <main style="max-width:520px;margin:auto;padding:28px;background:#fff;border:1px solid #dfe8e9;border-radius:16px">
-      <p style="margin:0 0 8px;color:#075567;font-weight:700">ZC Laundry for Dorms</p>
-      <h2 style="margin:0 0 12px">Confirm your Zewail City email</h2>
-      <p style="line-height:1.6">Click below to verify your university email and finish creating your account.</p>
-      <p style="margin:24px 0"><a href="{{ .ConfirmationURL }}" style="display:inline-block;padding:12px 18px;background:#078f9d;color:#fff;text-decoration:none;border-radius:8px;font-weight:700">Confirm email address</a></p>
-      <p style="font-size:13px;line-height:1.6;color:#687b83">The link is single-use and expires. If you did not request an account, you can ignore this email.</p>
-    </main>
-  </body>
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"></head>
+<body style="margin:0;padding:0;background:#f2f6f6;font-family:'Segoe UI',Arial,sans-serif;color:#172e39">
+  <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="padding:36px 16px">
+    <tr><td align="center">
+      <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="max-width:560px;background:#ffffff;border-radius:18px;overflow:hidden;border:1px solid #dfeae9;box-shadow:0 12px 32px rgba(7,85,103,0.08)">
+        <tr>
+          <td style="background:linear-gradient(135deg,#087e91,#075567);padding:26px 32px;color:#ffffff">
+            <div style="font-size:11px;letter-spacing:1.6px;text-transform:uppercase;color:#b8e2e6;font-weight:700">Zewail City · Dorm Services</div>
+            <div style="font-size:21px;font-weight:800;margin-top:6px">ZC Dorm Laundry</div>
+          </td>
+        </tr>
+        <tr>
+          <td style="padding:32px">
+            <h1 style="margin:0 0 12px;font-size:22px;color:#075567;font-weight:800">Verify your email with OTP</h1>
+            <p style="margin:0 0 18px;font-size:14px;line-height:1.7;color:#465d65">
+              Welcome to Zewail City Laundry for Dorms! Enter the 6-digit verification code below on the registration page to verify <strong>{{ .Email }}</strong>:
+            </p>
+            <div style="margin:22px 0;padding:20px;text-align:center;background:#eef6f6;border:1px dashed #078f9d;border-radius:12px">
+              <div style="font-size:11px;letter-spacing:1.4px;text-transform:uppercase;color:#4e6d75;font-weight:700;margin-bottom:8px">6-Digit Verification Code</div>
+              <div style="font-size:34px;letter-spacing:10px;font-weight:800;color:#075567">{{ .Token }}</div>
+            </div>
+            <p style="margin:0;font-size:12px;line-height:1.6;color:#6d8188">
+              This code expires in 15 minutes. After verification, your dorm supervisor will review and approve your account before booking is enabled.
+            </p>
+          </td>
+        </tr>
+        <tr>
+          <td style="padding:18px 32px;background:#f8fbfb;border-top:1px solid #e6efef;font-size:11px;color:#7d9096;line-height:1.5">
+            Never share this OTP code with anyone. If you didn’t create an account, you can safely ignore this email.<br>
+            © Zewail City Laundry for Dorms
+          </td>
+        </tr>
+      </table>
+    </td></tr>
+  </table>
+</body>
 </html>

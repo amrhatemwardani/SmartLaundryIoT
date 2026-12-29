@@ -19,7 +19,7 @@ Also confirm that **Card** and **Mobile Wallet** payment methods are enabled on 
 
 ## 2. Apply the database migration
 
-Run the new SQL migration against your Supabase project (`qggmohpbanqugnmmqwnx`):
+Run the new SQL migration against your Supabase project (`qiatkygdlipietiliipy`):
 
 - File: `supabase/migrations/202612210001_kashier_payments.sql`
 - Either run it with `supabase db push`, or open **Supabase Dashboard → SQL Editor**, paste the contents of `202612210001_kashier_payments.sql`, and click **Run**.
@@ -49,7 +49,7 @@ In **Supabase Dashboard → Edge Functions → Secrets** (or via `supabase secre
 Using the Supabase CLI:
 
 ```powershell
-supabase link --project-ref qggmohpbanqugnmmqwnx
+supabase link --project-ref qiatkygdlipietiliipy
 supabase functions deploy create-kashier-session
 supabase functions deploy kashier-webhook --no-verify-jwt
 ```
@@ -61,7 +61,7 @@ supabase functions deploy kashier-webhook --no-verify-jwt
 Each payment session automatically sends `serverWebhook` to Kashier, and you should also add it in **Kashier Dashboard → Developers → Webhooks**:
 
 ```
-https://qggmohpbanqugnmmqwnx.supabase.co/functions/v1/kashier-webhook
+https://qiatkygdlipietiliipy.supabase.co/functions/v1/kashier-webhook
 ```
 
 *(If you're testing locally in the browser, note that Kashier's redirect URL will still point to your `APP_ORIGIN` or browser origin — your Supabase webhook URL is always public HTTPS, so server-side confirmation works even when testing from `localhost`!)*
