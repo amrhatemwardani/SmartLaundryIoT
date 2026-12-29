@@ -11,9 +11,16 @@
     @media(max-width:720px){.app{display:block;padding-bottom:62px}aside{position:fixed;z-index:4;bottom:0;left:0;right:0;height:60px;padding:5px 10px;border:0;border-top:1px solid var(--line);display:block}.brand,.nav-label,.side-bottom{display:none}.nav{display:flex;justify-content:space-around;gap:0}.nav a{display:flex;flex-direction:column;gap:2px;font-size:9px;padding:5px 10px}.nav a .label{display:block}.nav .ico{font-size:17px}main{padding:18px 14px 28px}.heading{align-items:flex-start}.heading h1{font-size:23px}.heading p{font-size:11px}.date{font-size:10px;padding:8px}.metrics{grid-template-columns:repeat(2,1fr);gap:9px}.metric{padding:12px}.metric strong{font-size:22px}.layout{grid-template-columns:1fr;gap:13px}.section{padding:15px}.user-mini span{display:none}}
   </style>
 <script src="loading.js" defer></script><script src="notifications.js" defer></script><style>.mini-usage{margin-top:14px}.usage-bars{height:80px;display:flex;align-items:flex-end;gap:7px;padding:7px 2px 0;background:repeating-linear-gradient(to top,transparent 0 24px,#edf2f2 25px)}.usage-bars span{flex:1;min-width:5px;background:linear-gradient(#42b7bd,#078f9d);border-radius:5px 5px 0 0}.usage-labels{display:flex;justify-content:space-between;margin-top:5px;color:#8b999c;font-size:8px}.booking-modal[hidden]{display:none}.booking-modal{position:fixed;inset:0;z-index:30;display:grid;place-items:center;background:#102a3290;padding:16px;backdrop-filter:blur(3px)}.booking-modal-card{position:relative;width:min(560px,100%);background:white;border-radius:17px;padding:23px;box-shadow:0 24px 70px #001c2633}.booking-modal-card h2{font:800 20px Manrope;margin:6px 0}.booking-modal-sub{color:var(--muted);font-size:11px}.booking-modal-close{position:absolute;right:13px;top:12px;border:0;border-radius:8px;background:#e8f5f6;color:var(--green);font-size:20px;width:31px;height:31px;cursor:pointer}.booking-detail-grid{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin:15px 0}.booking-detail-grid>div{padding:11px;background:#f6f9f9;border-radius:9px}.booking-detail-grid small{display:block;font-size:9px;color:var(--muted);margin-bottom:5px}.booking-detail-grid b{font-size:10px}.booking-demo-note{background:#fff4e4;color:#775b31;padding:10px;border-radius:8px;font-size:9px;line-height:1.5}@media(max-width:540px){.booking-modal-card{padding:20px 15px}.booking-detail-grid{gap:6px}}</style></head>
-<body><div class="app"><aside><div class="brand"><img class="brand-icon" src="zc-laundry-mark.svg" alt=""><span class="brand-name">ZC <em>Dorm Laundry</em></span></div><div style="width:100%"><div class="nav-label">Management</div><nav class="nav"><a class="active" href="supervisor.html"><span class="ico">&#8962;</span><span class="label">Overview</span></a><a href="#bookings"><span class="ico">&#9635;</span><span class="label">Bookings</span></a><a href="supervisor-students.html"><span class="ico">&#128101;</span><span class="label">All Students</span></a><a href="#penalties"><span class="ico">&#9888;</span><span class="label">Student Penalties</span></a><a href="supervisor-schedule.html#machines"><span class="ico">&#9673;</span><span class="label">Machines</span></a><a href="supervisor-schedule.html#slots"><span class="ico">&#9719;</span><span class="label">Slots</span></a><a href="approvals.html"><span class="ico">&#10003;</span><span class="label">Student Approvals</span></a><a href="support-admin.html"><span class="ico">&#9993;</span><span class="label">Support Queue</span></a><a href="#events"><span class="ico">&#8779;</span><span class="label">Door Events</span></a><a href="audit.html"><span class="ico">&#8779;</span><span class="label">Activity Log</span></a></nav></div><div class="side-bottom"><div class="profile"><div class="avatar">MK</div><div class="profile-text"><b data-session-name>Supervisor</b><small>Supervisor &middot; <a href="logout.html" data-logout style="color:var(--green)">Log out</a></small></div></div></div></aside>
+<body><div class="app"><aside><div class="brand"><img class="brand-icon" src="zc-laundry-mark.svg" alt=""><span class="brand-name">ZC <em>Dorm Laundry</em></span></div><div style="width:100%"><div class="nav-label">Management</div><nav class="nav"><a class="active" href="supervisor.html"><span class="ico">&#8962;</span><span class="label">Overview</span></a><a href="#bookings"><span class="ico">&#9635;</span><span class="label">Bookings</span></a><a href="supervisor-students.html"><span class="ico">&#128101;</span><span class="label">All Students</span></a><a href="#penalties"><span class="ico">&#9888;</span><span class="label">Student Penalties</span></a><a href="supervisor-schedule.html#machines"><span class="ico">&#9673;</span><span class="label">Machines</span></a><a href="supervisor-schedule.html#slots"><span class="ico">&#9719;</span><span class="label">Slots</span></a><a href="approvals.html"><span class="ico">&#10003;</span><span class="label">Student Approvals</span></a><a href="support-admin.html"><span class="ico">&#9993;</span><span class="label">Support Queue</span></a><a href="#events"><span class="ico">&#8779;</span><span class="label">Door Events</span></a></nav></div><div class="side-bottom"><div class="profile"><div class="avatar">MK</div><div class="profile-text"><b data-session-name>Supervisor</b><small>Supervisor &middot; <a href="logout.html" data-logout style="color:var(--green)">Log out</a></small></div></div></div></aside>
   <main><div class="topbar"><div class="crumb">Laundry room <span style="margin:0 7px;color:#b4beb8">/</span><strong>Supervisor overview</strong></div><div class="top-actions"><a href="logout.html" data-logout style="color:var(--green);font-size:11px;font-weight:700;text-decoration:none">Log out</a><div class="user-mini"><div class="avatar" id="topAvatar">SV</div><span data-session-name>Supervisor</span></div></div></div>
-    <div class="heading"><div><h1>Good morning, <span data-session-name>Supervisor</span></h1><p>Here's what's happening in your assigned laundry room today.</p></div><div class="date" id="supervisorDate">&#9719; &nbsp; Live room status</div></div>
+    <div class="heading"><div><h1>Good morning, <span data-session-name>Supervisor</span></h1><p>Here's what's happening in your assigned laundry room today.</p></div><div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><a class="outline" href="approvals.html" style="text-decoration:none;background:var(--green);color:#fff;border-color:var(--green);font-weight:700">&#10003; Student Approvals</a><div class="date" id="supervisorDate">&#9719; &nbsp; Live room status</div></div></div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px" id="supervisorViewBar">
+      <button class="outline" data-view="all" onclick="setSupervisorView('all',this)" style="background:var(--green);color:#fff;border-color:var(--green)">All Sections</button>
+      <button class="outline" data-view="bookings" onclick="setSupervisorView('bookings',this)">Bookings</button>
+      <button class="outline" data-view="machines" onclick="setSupervisorView('machines',this)">Machines &amp; IoT</button>
+      <button class="outline" data-view="penalties" onclick="setSupervisorView('penalties',this)">Penalties</button>
+      <button class="outline" data-view="events" onclick="setSupervisorView('events',this)">Door Events</button>
+    </div>
     <div class="metrics"><div class="metric"><div class="metric-head">Today's bookings<span class="metric-icon">&#9635;</span></div><strong id="metricBookings">&mdash;</strong><small class="good" id="metricBookingsSub">Loading bookings&hellip;</small></div><div class="metric"><div class="metric-head">Room capacity now<span class="metric-icon">&#8962;</span></div><strong id="metricCapacity">&mdash;</strong><small id="metricCapacitySub">Available washers</small></div><div class="metric"><div class="metric-head">Active cycles<span class="metric-icon">&#9673;</span></div><strong id="metricCycles">0</strong><small id="metricCyclesSub">Current running cycles</small></div><div class="metric"><div class="metric-head">Device health<span class="metric-icon">&#8961;</span></div><strong id="metricDevices">&mdash;</strong><small id="metricDevicesSub">Door lock &amp; IoT node</small></div></div>
     <div class="layout"><div class="left"><section id="bookings" class="card section"><div class="section-head"><div><h2>Today's bookings</h2><p>Room slots and arrival status</p></div><button class="outline" onclick="loadSupervisorData()">&#8635; &nbsp; Refresh</button></div><div class="table-wrap"><table><thead><tr><th>Student</th><th>Time slot</th><th>Arrival</th><th>Status</th><th></th></tr></thead><tbody><tr><td colspan="5" style="text-align:center;padding:20px;color:var(--muted)">Loading live bookings from database&hellip;</td></tr></tbody></table></div></section>
       <section id="machines" class="card section" style="margin-top:14px"><div class="section-head"><div><h2>Machine status</h2><p>Sensor reported activity &middot; live database</p></div><button class="outline" onclick="loadSupervisorData()">&#8635; &nbsp; Refresh</button></div><div class="machine-row"><div class="washer">&#9673;</div><div><b>Loading machines&hellip;</b><small>Connecting to room inventory</small></div></div></section>
@@ -53,7 +60,7 @@
     </div>
 
       <div class="right"><section class="card section"><div class="section-head"><div><h2>Device health</h2><p>ESP32 door lock &amp; STM32 bridge</p></div><button class="outline" onclick="loadSupervisorData()">&#8635; &nbsp; Refresh</button></div><div class="devices" id="deviceList"><div class="device"><div class="device-icon">&#8977;</div><div class="device-info"><b>ESP32 Door scanner</b><small>Dorm door controller</small></div><span class="online">ONLINE</span></div><div class="device"><div class="device-icon">&#9673;</div><div class="device-info"><b>STM32 Machine bridge</b><small>Washer current &amp; vibration</small></div><span class="online">READY</span></div></div></section>
-        <section id="events" class="card section"><div class="section-head"><div><h2>Recent door events</h2><p>Door scan &amp; access validation log</p></div><a class="outline" href="audit.html" style="text-decoration:none;display:inline-block">View all log &rarr;</a></div><div class="events"><div style="padding:12px;color:var(--muted)">Loading door access events&hellip;</div></div></section></div></div>
+        <section id="events" class="card section"><div class="section-head"><div><h2>Recent door events</h2><p>Door scan &amp; access validation log</p></div><button class="outline" onclick="loadSupervisorData()">&#8635; Refresh</button></div><div class="events"><div style="padding:12px;color:var(--muted)">Loading door access events&hellip;</div></div></section></div></div>
   </main></div>
 
   <!-- BOOKING DETAILS MODAL -->
@@ -215,6 +222,38 @@
       });
     });
 
+    /* ── Safe Supabase loader & Workspace section switcher ────────────── */
+    async function getSupabaseSafe(){
+      for(var i = 0; i < 40 && !window.ZCSupabase; i++){
+        await new Promise(function(r){ setTimeout(r, 50); });
+      }
+      if(!window.ZCSupabase) throw new Error('Account service is still loading. Please retry.');
+      return window.ZCSupabase.ready();
+    }
+
+    function setSupervisorView(view, btn){
+      document.querySelectorAll('#supervisorViewBar button').forEach(function(b){
+        var active = b === btn;
+        b.style.background = active ? 'var(--green)' : '#fff';
+        b.style.color = active ? '#fff' : '#58665f';
+        b.style.borderColor = active ? 'var(--green)' : 'var(--line)';
+      });
+      var bookings = document.getElementById('bookings');
+      var machines = document.getElementById('machines');
+      var penalties = document.getElementById('penalties');
+      var events = document.getElementById('events');
+      var rightCol = events ? events.parentElement : null;
+      var layout = document.querySelector('.layout');
+      var showAll = view === 'all';
+      if(bookings) bookings.style.display = (showAll || view === 'bookings') ? '' : 'none';
+      if(machines) machines.style.display = (showAll || view === 'machines') ? '' : 'none';
+      if(penalties) penalties.style.display = (showAll || view === 'penalties') ? '' : 'none';
+      if(rightCol) rightCol.style.display = (showAll || view === 'machines' || view === 'events') ? '' : 'none';
+      if(events) events.style.display = (showAll || view === 'events') ? '' : 'none';
+      if(layout) layout.style.gridTemplateColumns = (showAll || view === 'machines') ? '' : '1fr';
+      if(view === 'penalties' && !penaltyStudentsCache.length){ loadPenaltyStudentList(); }
+    }
+
     /* ── PENALTY MANAGEMENT ──────────────────────────────────────────── */
     var penaltyStudentsCache = [];
 
@@ -223,7 +262,7 @@
       if(!tbody) return;
       tbody.innerHTML = '<tr><td colspan="8" style="text-align:center;padding:20px;color:var(--muted)">Loading registered students&hellip;</td></tr>';
       try{
-        var c = await window.ZCSupabase.ready();
+        var c = await getSupabaseSafe();
         var result = await c.rpc('staff_list_dorm_students', { p_dorm_class: null });
         if(result.error) throw result.error;
         penaltyStudentsCache = result.data || [];
@@ -402,7 +441,7 @@
       var btn = document.getElementById('btnSubmitPenalty');
       btn.disabled = true; btn.textContent = 'Applying\u2026';
       try{
-        var c = await window.ZCSupabase.ready();
+        var c = await getSupabaseSafe();
         var result = await c.rpc('staff_set_student_penalty', {
           p_student_id: userId,
           p_penalty_status: penStatus,

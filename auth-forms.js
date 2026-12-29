@@ -41,59 +41,24 @@
  const recovery=byId('form');if(recovery&&byId('email'))recovery.addEventListener('submit',async e=>{
    e.preventDefault();
    const button=recovery.querySelector('button, [type=submit]');
-   if(button){ button.disabled=true; button.textContent='Sending... / جاري الإرسال...'; }
+   if(button){ button.disabled=true; button.textContent='Checking email... / جاري التحقق...'; }
    try{
      const email=byId('email').value.trim().toLowerCase();
      if(!email.endsWith('@zewailcity.edu.eg'))throw new Error('Enter your Zewail City university email (@zewailcity.edu.eg). / يرجى إدخال البريد الجامعي لمدينة زويل.');
      const client=await ZCSupabase.ready();
+     const {data:isRegistered,error:checkErr}=await client.rpc('check_registered_email',{p_email:email});
+     if(checkErr)throw checkErr;
+     if(!isRegistered){
+       throw new Error('This email is not registered in the system. Please create an account first. / هذا البريد غير مسجل في النظام.');
+     }
+     if(button) button.textContent='Sending reset link... / جاري الإرسال...';
      const {error}=await client.auth.resetPasswordForEmail(email,{redirectTo:location.origin+'/reset-password.html'});
      if(error)throw error;
-     sessionStorage.setItem('zcRecoveryEmail',email);
-     msg('msg','✅ Reset instructions sent to your university inbox! Click the link in your email OR enter the 6-digit OTP code below.<br><span style="display:block;margin-top:4px">تم إرسال تعليمات إعادة تعيين كلمة المرور إلى بريدك الجامعي.</span>',false);
-     const otpBox=byId('recoveryOtpForm');
-     if(otpBox) otpBox.hidden=false;
+     msg('msg','✅ Account verified! A direct password reset link was sent to your university inbox. Click the link in your email to change your password.<br><span style="display:block;margin-top:4px">تم التحقق من الحساب وإرسال رابط إعادة تعيين كلمة المرور إلى بريدك الجامعي.</span>',false);
    }catch(error){
      msg('msg',authErrorText(error)||error.message||'Could not send reset instructions.',true);
    }finally{
-     if(button){ button.disabled=false; button.textContent='Send reset code / إرسال الرمز'; }
-   }
- });
- const recoveryOtpForm=byId('recoveryOtpForm');
- if(recoveryOtpForm)recoveryOtpForm.addEventListener('submit',async e=>{
-   e.preventDefault();
-   const btn=byId('verifyRecoveryBtn');
-   if(btn) btn.disabled=true;
-   try{
-     const email=(byId('email')?.value||sessionStorage.getItem('zcRecoveryEmail')||'').trim().toLowerCase();
-     const token=String(byId('recoveryOtpCode')?.value||'').replace(/\D/g,'');
-     if(!email) throw new Error('Enter your university email first.');
-     if(token.length!==6) throw new Error('Enter the 6-digit OTP code from your email.');
-     const client=await ZCSupabase.ready();
-     const {error}=await client.auth.verifyOtp({email,token,type:'recovery'});
-     if(error) throw error;
-     sessionStorage.removeItem('zcRecoveryEmail');
-     msg('recoveryOtpMsg','✅ Verified! Redirecting to choose a new password...',false);
-     setTimeout(()=>location.assign('reset-password.html'),600);
-   }catch(error){
-     msg('recoveryOtpMsg',authErrorText(error)||error.message||'Invalid or expired OTP code.',true);
-   }finally{
-     if(btn) btn.disabled=false;
-   }
- });
- const resendRecoveryBtn=byId('resendRecoveryBtn');
- if(resendRecoveryBtn)resendRecoveryBtn.addEventListener('click',async()=>{
-   resendRecoveryBtn.disabled=true;
-   try{
-     const email=(byId('email')?.value||sessionStorage.getItem('zcRecoveryEmail')||'').trim().toLowerCase();
-     if(!email.endsWith('@zewailcity.edu.eg')) throw new Error('Enter your @zewailcity.edu.eg email first.');
-     const client=await ZCSupabase.ready();
-     const {error}=await client.auth.resetPasswordForEmail(email,{redirectTo:location.origin+'/reset-password.html'});
-     if(error) throw error;
-     msg('recoveryOtpMsg','✅ A new reset code was sent to your university email.',false);
-   }catch(error){
-     msg('recoveryOtpMsg',authErrorText(error)||error.message||'Could not resend reset code.',true);
-   }finally{
-     resendRecoveryBtn.disabled=false;
+     if(button){ button.disabled=false; button.textContent='Send reset link / إرسال رابط التعيين'; }
    }
  });
  const reset=byId('resetPasswordForm');if(reset)reset.addEventListener('submit',async e=>{

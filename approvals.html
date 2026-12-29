@@ -1,213 +1,408 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"/><meta name="viewport" content="width=device-width,initial-scale=1"/><title>Student approvals & discipline | ZC Dorm Laundry</title><script src="auth.js" defer></script><style>@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@600;700;800&display=swap');*{box-sizing:border-box}body{margin:0;background:#f4f7f7;color:#172e39;font:14px 'DM Sans'}header{padding:14px 24px;background:white;border-bottom:1px solid #e0e9ea;display:flex;justify-content:space-between;align-items:center}.brand{font:800 13px Manrope;color:#075567}.brand a,header a{color:#078f9d;text-decoration:none;font-size:10px;font-weight:700;margin-left:13px}main{max-width:1100px;margin:auto;padding:28px 22px}h1{font:800 25px Manrope;margin:0 0 6px}h2{font:800 18px Manrope;margin:28px 0 6px}.sub{font-size:11px;color:#71838a;line-height:1.5;margin:0 0 18px}.notice{background:#fff4e7;color:#795c31;padding:10px 12px;border-radius:8px;font-size:9px;line-height:1.5;margin-bottom:14px}.list{display:grid;gap:10px}.item{display:grid;grid-template-columns:1fr auto;gap:15px;align-items:center;background:#fff;border:1px solid #e0e9ea;border-radius:12px;padding:15px}.item b{font-size:11px}.item p{font-size:9px;color:#71838a;margin:5px 0}.tag{display:inline-block;background:#e5f5f5;color:#087886;border-radius:20px;padding:4px 7px;font-size:8px;font-weight:700}.tag.warn{background:#fff8e6;color:#7a5a17}.tag.danger{background:#fff0ec;color:#8b2e24}.actions{display:flex;gap:6px;flex-wrap:wrap}.btn{border:0;background:#078f9d;color:white;border-radius:7px;padding:7px 10px;font-size:9px;font-weight:700;cursor:pointer}.btn.outline{background:white;color:#172e39;border:1px solid #d4dedf}.btn.warn{background:#f39c12;color:white}.btn.red{background:#fff0ec;color:#a74c43;border:1px solid #f5c4be}.btn.danger{background:#e74c3c;color:white}.btn:disabled{opacity:.55}.log{display:block;color:#078f9d;font-weight:700;text-decoration:none;font-size:10px;margin-top:18px}.card-box{background:white;border:1px solid #e0e9ea;border-radius:12px;padding:16px;overflow-x:auto}table{width:100%;border-collapse:collapse;font-size:11px;min-width:700px}th,td{padding:8px 6px;text-align:left;border-bottom:1px solid #edf2f2}th{color:#71838a;font-size:10px;text-transform:uppercase}@media(max-width:600px){header{padding:12px}.item{grid-template-columns:1fr}.actions{justify-content:flex-start}}
-</style><script src="loading.js" defer></script><script src="notifications.js" defer></script></head><body><header><div class="brand">ZC · Zewail City Laundry for Dorms · Staff review</div><nav><a id="homeLink" href="supervisor.html">Dashboard</a><a href="supervisor-students.html">All students</a><a href="support-admin.html">Support queue</a><a href="audit.html">Activity log</a><a href="logout.html" data-logout>Log out</a></nav></header><main><h1>Student account approvals</h1><p class="sub">Review verified university signups for your assigned dorms. Approve or decline with recorded reasoning.</p><div class="notice">Decisions are strictly scoped by role and assigned dorm and recorded in the audit trail.</div><section class="list" id="requests"><p class="sub" style="padding:15px;background:white;border-radius:10px;text-align:center">Loading pending applications from secure server…</p></section>
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1"/>
+  <title>Student approvals &amp; discipline | ZC Dorm Laundry</title>
+  <script src="auth.js" defer></script>
+  <script src="loading.js" defer></script>
+  <script src="notifications.js" defer></script>
+  <script src="supabase-client.js" defer></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@600;700;800&display=swap');
+    :root{--teal:#078f9d;--deep:#075567;--ink:#172e39;--muted:#71838a;--line:#e0e9ea}
+    *{box-sizing:border-box}
+    body{margin:0;background:#f4f7f7;color:var(--ink);font:14px 'DM Sans',sans-serif}
+    header{padding:14px 24px;background:white;border-bottom:1px solid #e0e9ea;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px}
+    .brand{font:800 13px Manrope;color:var(--deep)}
+    header nav{display:flex;align-items:center;flex-wrap:wrap;gap:14px}
+    header a{color:var(--teal);text-decoration:none;font-size:11px;font-weight:700}
+    main{max-width:1120px;margin:auto;padding:28px 22px}
+    h1{font:800 26px Manrope;margin:0 0 6px;letter-spacing:-.5px}
+    .sub{font-size:12px;color:var(--muted);line-height:1.5;margin:0 0 18px}
+    .notice{background:#eef8f8;border:1px solid #cde7e9;color:#075567;padding:11px 14px;border-radius:10px;font-size:11px;line-height:1.5;margin-bottom:18px}
+    .tabs{display:flex;gap:8px;border-bottom:1.5px solid #dfe8e9;margin-bottom:18px;flex-wrap:wrap}
+    .tab-btn{border:0;background:transparent;padding:10px 16px;font:700 12px 'DM Sans';color:var(--muted);cursor:pointer;border-bottom:2.5px solid transparent;margin-bottom:-1.5px;display:inline-flex;align-items:center;gap:7px}
+    .tab-btn.active{color:var(--teal);border-bottom-color:var(--teal)}
+    .tab-badge{background:#e5f5f5;color:#087886;border-radius:99px;padding:2px 8px;font-size:10px;font-weight:800}
+    .tab-pane{display:none}
+    .tab-pane.active{display:block}
+    .list{display:grid;gap:10px}
+    .item{display:grid;grid-template-columns:1fr auto;gap:15px;align-items:center;background:#fff;border:1px solid #e0e9ea;border-radius:12px;padding:16px}
+    .item b{font-size:13px}
+    .item p{font-size:11px;color:var(--muted);margin:5px 0}
+    .tag{display:inline-block;background:#e5f5f5;color:#087886;border-radius:20px;padding:4px 8px;font-size:9px;font-weight:700}
+    .tag.warn{background:#fff8e6;color:#7a5a17}
+    .tag.danger{background:#fff0ec;color:#8b2e24}
+    .tag.admin{background:#eef2ff;color:#3730a3}
+    .tag.sup{background:#e8f7ee;color:#1b7250}
+    .actions{display:flex;gap:6px;flex-wrap:wrap}
+    .btn{border:0;background:var(--teal);color:white;border-radius:8px;padding:8px 12px;font-size:11px;font-weight:700;cursor:pointer}
+    .btn.outline{background:white;color:var(--ink);border:1px solid #d4dedf}
+    .btn.warn{background:#f39c12;color:white}
+    .btn.red{background:#fff0ec;color:#a74c43;border:1px solid #f5c4be}
+    .btn.danger{background:#e74c3c;color:white}
+    .btn:disabled{opacity:.55;cursor:not-allowed}
+    .card-box{background:white;border:1px solid #e0e9ea;border-radius:12px;padding:16px;overflow-x:auto}
+    table{width:100%;border-collapse:collapse;font-size:11px;min-width:700px}
+    th,td{padding:10px 8px;text-align:left;border-bottom:1px solid #edf2f2}
+    th{color:var(--muted);font-size:10px;text-transform:uppercase;letter-spacing:.5px}
+    @media(max-width:600px){header{padding:12px}.item{grid-template-columns:1fr}.actions{justify-content:flex-start}}
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">ZC · Zewail City Laundry for Dorms · Staff Review</div>
+    <nav>
+      <a id="homeLink" href="supervisor.html">Dashboard</a>
+      <a id="studentsNavLink" href="supervisor-students.html">All students</a>
+      <a href="support-admin.html">Support queue</a>
+      <a id="auditNavLink" href="audit.html" hidden>Global audit log</a>
+      <a href="logout.html" data-logout>Log out</a>
+    </nav>
+  </header>
 
-<h2>Manage student penalties & suspensions</h2>
-<p class="sub">Disciplinary control for dorm laundry rooms. Issue warnings, suspend access for a period (e.g. 7 days), or block accounts for rule violations.</p>
-<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;gap:10px;flex-wrap:wrap">
-  <input id="penaltySearch" placeholder="Filter by student name, email, or ID…" style="padding:7px 12px;border:1px solid #d4dedf;border-radius:8px;font-size:11px;width:260px" oninput="filterPenaltyStudents()">
-  <button class="btn outline" onclick="loadDormStudents()">↻ Refresh students</button>
-</div>
-<section class="card-box">
-  <table>
-    <thead>
-      <tr>
-        <th>Student name</th>
-        <th>University email & ID</th>
-        <th>Dorm</th>
-        <th>Penalty status</th>
-        <th>Reason / Notes</th>
-        <th>Suspended until</th>
-        <th style="text-align:right">Disciplinary actions</th>
-      </tr>
-    </thead>
-    <tbody id="penaltyRows">
-      <tr><td colspan="7" style="text-align:center;color:#71838a;padding:16px">Loading dorm students…</td></tr>
-    </tbody>
-  </table>
-</section>
+  <main>
+    <h1>Student Approvals &amp; Shared Decision Log</h1>
+    <p class="sub">Both Supervisors (for their assigned dorm) and Main Admins can review pending student accounts. All approval decisions are shared below with the reviewer's name and timestamp.</p>
+    <div class="notice">Every approval or decline shows whether it was made by an <b>Admin</b> or <b>Supervisor</b>, along with their name and exact date.</div>
 
-<a class="log" href="audit.html">Review approval & penalty audit entries →</a></main>
-<script src="supabase-client.js"></script><script>
-let cachedDormStudents = [];
+    <div class="tabs">
+      <button class="tab-btn active" onclick="switchTab('tabPending', this)">Pending Approvals <span class="tab-badge" id="pendingCount">0</span></button>
+      <button class="tab-btn" onclick="switchTab('tabHistory', this)">Shared Approval Audit Log <span class="tab-badge" id="historyCount">0</span></button>
+      <button class="tab-btn" onclick="switchTab('tabPenalties', this)">Penalties &amp; Suspensions</button>
+    </div>
 
-document.addEventListener('DOMContentLoaded',()=>{
-  const s=WashdayAuth.currentSession();
-  if(s?.role==='admin') document.getElementById('homeLink').href='admin-staff.html';
-  else document.getElementById('homeLink').href='supervisor.html';
-  loadApprovals();
-  loadDormStudents();
-});
+    <!-- TAB 1: PENDING APPROVALS -->
+    <section class="tab-pane active" id="tabPending">
+      <div style="display:flex;justify-content:flex-end;margin-bottom:10px">
+        <button class="btn outline" onclick="loadApprovals(true)">↻ Refresh queue</button>
+      </div>
+      <div class="list" id="requests">
+        <p class="sub" style="padding:18px;background:white;border-radius:12px;text-align:center;margin:0">Loading pending applications…</p>
+      </div>
+    </section>
 
-async function loadApprovals(){
-  const list=document.getElementById('requests');
-  try{
-    const c=await ZCSupabase.ready();
-    const {data,error}=await c.rpc('staff_pending_applications');
-    if(error)throw error;
-    list.replaceChildren();
-    if(!data?.length){
-      list.innerHTML='<div style="background:white;padding:26px;border-radius:12px;border:1px solid #e0e9ea;text-align:center"><b style="font-size:13px;display:block;margin-bottom:6px">No pending applications</b><p class="sub" style="margin:0">All verified student signups for your assigned dorms have been approved or reviewed.</p></div>';
-      return;
-    }
-    for(const item of data){
-      const card=document.createElement('article');
-      card.className='item';
-      const copy=document.createElement('div');
-      const name=document.createElement('b');
-      name.textContent=item.full_name+' · ID '+String(item.university_id);
-      const detail=document.createElement('p');
-      detail.textContent=`${item.university_email} · Dorm ${item.dorm_class} · ${item.major} · Age ${item.age} · Phone ${item.phone_number}`;
-      const tag=document.createElement('span');
-      tag.className='tag';
-      tag.textContent='Awaiting Dorm '+item.dorm_class+' supervisor';
-      copy.append(name,detail,tag);
-      const actions=document.createElement('div');
-      actions.className='actions';
-      for(const [label,state,cls] of [['Approve','approved','btn'],['Decline','declined','btn red']]){
-        const b=document.createElement('button');
-        b.className=cls;
-        b.textContent=label;
-        b.onclick=()=>decideApplication(item.user_id,state,b);
-        actions.appendChild(b);
+    <!-- TAB 2: SHARED APPROVAL AUDIT LOG -->
+    <section class="tab-pane" id="tabHistory">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;gap:10px;flex-wrap:wrap">
+        <input id="historySearch" placeholder="Filter by student, reviewer name, or dorm…" style="padding:8px 12px;border:1px solid #d4dedf;border-radius:8px;font-size:11px;width:280px" oninput="filterApprovalHistory()">
+        <button class="btn outline" onclick="loadApprovalHistory(true)">↻ Refresh log</button>
+      </div>
+      <section class="card-box">
+        <table>
+          <thead>
+            <tr>
+              <th>Date &amp; Time</th>
+              <th>Student</th>
+              <th>Dorm</th>
+              <th>Decision</th>
+              <th>Made By (Admin / Supervisor)</th>
+              <th>Notes / Reason</th>
+            </tr>
+          </thead>
+          <tbody id="historyRows">
+            <tr><td colspan="6" style="text-align:center;color:#71838a;padding:18px">Loading shared approval history…</td></tr>
+          </tbody>
+        </table>
+      </section>
+    </section>
+
+    <!-- TAB 3: PENALTIES (LAZY LOADED) -->
+    <section class="tab-pane" id="tabPenalties">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;gap:10px;flex-wrap:wrap">
+        <input id="penaltySearch" placeholder="Filter by student name, email, or ID…" style="padding:8px 12px;border:1px solid #d4dedf;border-radius:8px;font-size:11px;width:260px" oninput="filterPenaltyStudents()">
+        <button class="btn outline" onclick="loadDormStudents(true)">↻ Refresh students</button>
+      </div>
+      <section class="card-box">
+        <table>
+          <thead>
+            <tr>
+              <th>Student name</th>
+              <th>University email &amp; ID</th>
+              <th>Dorm</th>
+              <th>Penalty status</th>
+              <th>Reason / Notes</th>
+              <th>Suspended until</th>
+              <th style="text-align:right">Disciplinary actions</th>
+            </tr>
+          </thead>
+          <tbody id="penaltyRows">
+            <tr><td colspan="7" style="text-align:center;color:#71838a;padding:18px">Open this tab to load dorm students…</td></tr>
+          </tbody>
+        </table>
+      </section>
+    </section>
+  </main>
+
+  <script>
+    let cachedDormStudents = [];
+    let cachedHistory = [];
+    let penaltiesLoaded = false;
+    let historyLoaded = false;
+
+    async function getSupabase() {
+      for (let i = 0; i < 40 && !window.ZCSupabase; i++) {
+        await new Promise((r) => setTimeout(r, 50));
       }
-      card.append(copy,actions);
-      list.appendChild(card);
+      if (!window.ZCSupabase) throw new Error('Account service is still loading. Please retry.');
+      return window.ZCSupabase.ready();
     }
-  }catch(error){
-    list.innerHTML='';
-    const msg=document.createElement('p');
-    msg.className='sub';
-    msg.textContent='Could not load the review queue: '+(error.message||'Backend not configured');
-    list.appendChild(msg);
-  }
-}
 
-async function decideApplication(userId,state,button){
-  let note='';
-  if(state==='declined'){
-    note=prompt('Reason for declining this application (required):')||'';
-    if(note.trim().length<5){
-      ZCNotify?.error('Enter a short reason so the student knows what to do next.');
-      return;
+    function esc(s) {
+      return String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
     }
-  } else {
-    note=prompt('Optional approval note (press OK to approve):')||'Approved by staff';
-  }
-  button.disabled=true;
-  try{
-    const c=await ZCSupabase.ready();
-    const {error}=await c.rpc('review_student_application',{p_user_id:userId,p_decision:state,p_note:note});
-    if(error)throw error;
-    ZCNotify?.success(`Student application ${state}.`);
-    loadApprovals();
-    loadDormStudents();
-  }catch(error){
-    ZCNotify?.error(error.message||'Could not update application.');
-    button.disabled=false;
-  }
-}
 
-// Student Penalties Management
-async function loadDormStudents(){
-  const tbody=document.getElementById('penaltyRows');
-  try{
-    const c=await ZCSupabase.ready();
-    const {data,error}=await c.rpc('staff_list_dorm_students');
-    if(error)throw error;
-    cachedDormStudents=data||[];
-    renderPenaltyRows(cachedDormStudents);
-  }catch(err){
-    tbody.innerHTML=`<tr><td colspan="7" style="text-align:center;color:#d66055;padding:16px">Could not load students: ${err.message}</td></tr>`;
-  }
-}
+    function switchTab(tabId, btn) {
+      document.querySelectorAll('.tab-btn').forEach((b) => b.classList.remove('active'));
+      document.querySelectorAll('.tab-pane').forEach((p) => p.classList.remove('active'));
+      if (btn) btn.classList.add('active');
+      document.getElementById(tabId).classList.add('active');
 
-function filterPenaltyStudents(){
-  const q=(document.getElementById('penaltySearch').value||'').toLowerCase().trim();
-  if(!q){
-    renderPenaltyRows(cachedDormStudents);
-    return;
-  }
-  const filtered=cachedDormStudents.filter(s=>
-    (s.full_name||'').toLowerCase().includes(q) ||
-    (s.university_email||'').toLowerCase().includes(q) ||
-    (s.university_id||'').toLowerCase().includes(q)
-  );
-  renderPenaltyRows(filtered);
-}
-
-function renderPenaltyRows(students){
-  const tbody=document.getElementById('penaltyRows');
-  if(!students.length){
-    tbody.innerHTML='<tr><td colspan="7" style="text-align:center;color:#71838a;padding:16px">No students found.</td></tr>';
-    return;
-  }
-  tbody.innerHTML='';
-  students.forEach(s=>{
-    const tr=document.createElement('tr');
-    const pen=s.penalty_status||'none';
-    const tagCls = pen==='suspended'?'tag danger':pen==='blocked'?'tag danger':pen==='warning'?'tag warn':'tag';
-    const tagText = pen.toUpperCase();
-    const untilStr = s.suspended_until ? new Date(s.suspended_until).toLocaleDateString([],{month:'short',day:'numeric',hour:'2-digit',minute:'2-digit'}) : '—';
-
-    tr.innerHTML = `
-      <td><b>${s.full_name}</b></td>
-      <td>${s.university_email}<br><small style="color:#71838a">ID: ${s.university_id}</small></td>
-      <td>Dorm ${s.dorm_class}</td>
-      <td><span class="${tagCls}">${tagText}</span></td>
-      <td style="font-size:10px;color:#556b72;max-width:180px">${s.penalty_reason||'—'}</td>
-      <td style="font-size:10px;white-space:nowrap">${untilStr}</td>
-      <td style="text-align:right">
-        <div class="actions" style="justify-content:flex-end">
-          <button class="btn warn" onclick="applyPenalty('${s.user_id}','warning')">⚠️ Warn</button>
-          <button class="btn danger" onclick="applyPenalty('${s.user_id}','suspended')">⏳ Suspend</button>
-          <button class="btn red" onclick="applyPenalty('${s.user_id}','blocked')">🚫 Block</button>
-          ${pen!=='none'?`<button class="btn outline" onclick="applyPenalty('${s.user_id}','none')">🟢 Reinstate</button>`:''}
-        </div>
-      </td>
-    `;
-    tbody.appendChild(tr);
-  });
-}
-
-async function applyPenalty(userId, status){
-  let reason = '';
-  let duration = null;
-
-  if(status==='warning'){
-    reason = prompt('Enter disciplinary warning reason:')||'';
-    if(!reason.trim()) return;
-  }else if(status==='suspended'){
-    const durStr = prompt('Suspension duration in days (e.g. 3, 7, 14):', '7');
-    if(!durStr) return;
-    duration = parseInt(durStr, 10);
-    if(isNaN(duration) || duration < 1){
-      ZCNotify?.error('Please enter a valid positive number of days.');
-      return;
+      if (tabId === 'tabHistory' && !historyLoaded) loadApprovalHistory();
+      if (tabId === 'tabPenalties' && !penaltiesLoaded) loadDormStudents();
     }
-    reason = prompt('Enter reason for suspension:')||'';
-    if(!reason.trim()) return;
-  }else if(status==='blocked'){
-    if(!confirm('Are you sure you want to BLOCK this student from dorm laundry access?')) return;
-    reason = prompt('Enter reason for blocking account:')||'';
-    if(!reason.trim()) return;
-  }else if(status==='none'){
-    if(!confirm('Clear penalty and reinstate this student to normal status?')) return;
-    reason = 'Penalty cleared by supervisor';
-  }
 
-  try{
-    const c=await ZCSupabase.ready();
-    const {data, error}=await c.rpc('staff_set_student_penalty',{
-      p_student_id: userId,
-      p_penalty_status: status,
-      p_reason: reason,
-      p_duration_days: duration
+    document.addEventListener('DOMContentLoaded', () => {
+      const s = WashdayAuth.currentSession();
+      if (s?.role === 'admin') {
+        document.getElementById('homeLink').href = 'admin-staff.html';
+        document.getElementById('studentsNavLink').href = 'admin-staff.html';
+        document.getElementById('auditNavLink').hidden = false;
+      } else {
+        document.getElementById('homeLink').href = 'supervisor.html';
+        document.getElementById('auditNavLink').hidden = true;
+      }
+      loadApprovals();
+      loadApprovalHistory();
     });
-    if(error) throw error;
-    ZCNotify?.success(`Updated student penalty to: ${status.toUpperCase()}. Student notified.`);
-    loadDormStudents();
-  }catch(err){
-    ZCNotify?.error(err.message||'Could not update penalty.');
-  }
-}
-</script></body></html>
+
+    async function loadApprovals() {
+      const list = document.getElementById('requests');
+      try {
+        const c = await getSupabase();
+        const { data, error } = await c.rpc('staff_pending_applications');
+        if (error) throw error;
+        document.getElementById('pendingCount').textContent = (data || []).length;
+        list.replaceChildren();
+        if (!data?.length) {
+          list.innerHTML = '<div style="background:white;padding:28px;border-radius:12px;border:1px solid #e0e9ea;text-align:center"><b style="font-size:14px;display:block;margin-bottom:6px">No pending applications</b><p class="sub" style="margin:0">All verified student signups for your assigned dorms have been reviewed.</p></div>';
+          return;
+        }
+        for (const item of data) {
+          const card = document.createElement('article');
+          card.className = 'item';
+          const copy = document.createElement('div');
+          const name = document.createElement('b');
+          name.textContent = item.full_name + ' · ID ' + String(item.university_id);
+          const detail = document.createElement('p');
+          detail.textContent = `${item.university_email} · Dorm ${item.dorm_class} · ${item.major} · Age ${item.age} · Phone ${item.phone_number}`;
+          const tag = document.createElement('span');
+          tag.className = 'tag';
+          tag.textContent = 'Awaiting Dorm ' + item.dorm_class + ' review';
+          copy.append(name, detail, tag);
+          const actions = document.createElement('div');
+          actions.className = 'actions';
+          for (const [label, state, cls] of [['Approve', 'approved', 'btn'], ['Decline', 'declined', 'btn red']]) {
+            const b = document.createElement('button');
+            b.className = cls;
+            b.textContent = label;
+            b.onclick = () => decideApplication(item.user_id, state, b);
+            actions.appendChild(b);
+          }
+          card.append(copy, actions);
+          list.appendChild(card);
+        }
+      } catch (error) {
+        list.innerHTML = `<p class="sub" style="color:#c9564b">Could not load the review queue: ${esc(error.message || 'Backend error')}</p>`;
+      }
+    }
+
+    async function decideApplication(userId, state, button) {
+      let note = '';
+      if (state === 'declined') {
+        note = prompt('Reason for declining this application (required):') || '';
+        if (note.trim().length < 5) {
+          ZCNotify?.error('Enter a short reason so the student knows what to do next.');
+          return;
+        }
+      } else {
+        note = prompt('Optional approval note (press OK to approve):') || 'Approved by staff';
+      }
+      button.disabled = true;
+      try {
+        const c = await getSupabase();
+        const { error } = await c.rpc('review_student_application', { p_user_id: userId, p_decision: state, p_note: note });
+        if (error) throw error;
+        ZCNotify?.success(`Student application ${state}.`);
+        loadApprovals();
+        loadApprovalHistory(true);
+        if (penaltiesLoaded) loadDormStudents(true);
+      } catch (error) {
+        ZCNotify?.error(error.message || 'Could not update application.');
+        button.disabled = false;
+      }
+    }
+
+    async function loadApprovalHistory() {
+      const tbody = document.getElementById('historyRows');
+      try {
+        const c = await getSupabase();
+        const { data, error } = await c.rpc('staff_approval_history', { p_limit: 50 });
+        if (error) throw error;
+        historyLoaded = true;
+        cachedHistory = data || [];
+        document.getElementById('historyCount').textContent = cachedHistory.length;
+        renderApprovalHistory(cachedHistory);
+      } catch (err) {
+        tbody.innerHTML = `<tr><td colspan="6" style="text-align:center;color:#c9564b;padding:18px">Could not load approval history: ${esc(err.message)}</td></tr>`;
+      }
+    }
+
+    function filterApprovalHistory() {
+      const q = (document.getElementById('historySearch').value || '').toLowerCase().trim();
+      if (!q) {
+        renderApprovalHistory(cachedHistory);
+        return;
+      }
+      renderApprovalHistory(cachedHistory.filter((r) =>
+        (r.student_name || '').toLowerCase().includes(q) ||
+        (r.student_email || '').toLowerCase().includes(q) ||
+        (r.actor_name || '').toLowerCase().includes(q) ||
+        (r.actor_role || '').toLowerCase().includes(q) ||
+        (r.dorm_class || '').toLowerCase().includes(q)
+      ));
+    }
+
+    function renderApprovalHistory(rows) {
+      const tbody = document.getElementById('historyRows');
+      if (!rows.length) {
+        tbody.innerHTML = '<tr><td colspan="6" style="text-align:center;color:#71838a;padding:18px">No approval decisions recorded yet.</td></tr>';
+        return;
+      }
+      tbody.innerHTML = '';
+      rows.forEach((r) => {
+        const tr = document.createElement('tr');
+        const dt = new Date(r.created_at).toLocaleString([], { year: 'numeric', month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' });
+        const approved = (r.action || '').includes('approved');
+        const roleLabel = (r.actor_role || 'staff').toUpperCase();
+        const roleCls = roleLabel === 'ADMIN' ? 'tag admin' : 'tag sup';
+        tr.innerHTML = `
+          <td style="white-space:nowrap;font-size:10px;color:#556b72">${esc(dt)}</td>
+          <td><b>${esc(r.student_name)}</b><br><small style="color:#71838a">${esc(r.student_email)}${r.university_id ? ' · ID ' + esc(r.university_id) : ''}</small></td>
+          <td>Dorm ${esc(r.dorm_class || '—')}</td>
+          <td><span class="tag ${approved ? '' : 'danger'}">${approved ? 'APPROVED' : 'DECLINED'}</span></td>
+          <td>
+            <span class="${roleCls}">${esc(roleLabel)}</span>
+            <div style="margin-top:4px;font-weight:700;color:#172e39">${esc(r.actor_name || 'Staff')}</div>
+            <small style="color:#71838a">${esc(r.actor_email || '')}</small>
+          </td>
+          <td style="font-size:10px;color:#556b72;max-width:220px">${esc(r.reason || '—')}</td>
+        `;
+        tbody.appendChild(tr);
+      });
+    }
+
+    async function loadDormStudents() {
+      const tbody = document.getElementById('penaltyRows');
+      tbody.innerHTML = '<tr><td colspan="7" style="text-align:center;color:#71838a;padding:18px">Loading dorm students…</td></tr>';
+      try {
+        const c = await getSupabase();
+        const { data, error } = await c.rpc('staff_list_dorm_students');
+        if (error) throw error;
+        penaltiesLoaded = true;
+        cachedDormStudents = data || [];
+        renderPenaltyRows(cachedDormStudents);
+      } catch (err) {
+        tbody.innerHTML = `<tr><td colspan="7" style="text-align:center;color:#d66055;padding:16px">Could not load students: ${esc(err.message)}</td></tr>`;
+      }
+    }
+
+    function filterPenaltyStudents() {
+      const q = (document.getElementById('penaltySearch').value || '').toLowerCase().trim();
+      if (!q) {
+        renderPenaltyRows(cachedDormStudents);
+        return;
+      }
+      renderPenaltyRows(cachedDormStudents.filter((s) =>
+        (s.full_name || '').toLowerCase().includes(q) ||
+        (s.university_email || '').toLowerCase().includes(q) ||
+        (s.university_id || '').toLowerCase().includes(q)
+      ));
+    }
+
+    function renderPenaltyRows(students) {
+      const tbody = document.getElementById('penaltyRows');
+      if (!students.length) {
+        tbody.innerHTML = '<tr><td colspan="7" style="text-align:center;color:#71838a;padding:16px">No students found.</td></tr>';
+        return;
+      }
+      tbody.innerHTML = '';
+      students.forEach((s) => {
+        const tr = document.createElement('tr');
+        const pen = s.penalty_status || 'none';
+        const tagCls = pen === 'suspended' || pen === 'blocked' ? 'tag danger' : pen === 'warning' ? 'tag warn' : 'tag';
+        const untilStr = s.suspended_until ? new Date(s.suspended_until).toLocaleDateString([], { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' }) : '—';
+        tr.innerHTML = `
+          <td><b>${esc(s.full_name)}</b></td>
+          <td>${esc(s.university_email)}<br><small style="color:#71838a">ID: ${esc(s.university_id)}</small></td>
+          <td>Dorm ${esc(s.dorm_class)}</td>
+          <td><span class="${tagCls}">${esc(pen.toUpperCase())}</span></td>
+          <td style="font-size:10px;color:#556b72;max-width:180px">${esc(s.penalty_reason || '—')}</td>
+          <td style="font-size:10px;white-space:nowrap">${esc(untilStr)}</td>
+          <td style="text-align:right">
+            <div class="actions" style="justify-content:flex-end">
+              <button class="btn warn" onclick="applyPenalty('${s.user_id}','warning')">⚠️ Warn</button>
+              <button class="btn danger" onclick="applyPenalty('${s.user_id}','suspended')">⏳ Suspend</button>
+              <button class="btn red" onclick="applyPenalty('${s.user_id}','blocked')">🚫 Block</button>
+              ${pen !== 'none' ? `<button class="btn outline" onclick="applyPenalty('${s.user_id}','none')">🟢 Reinstate</button>` : ''}
+            </div>
+          </td>
+        `;
+        tbody.appendChild(tr);
+      });
+    }
+
+    async function applyPenalty(userId, status) {
+      let reason = '';
+      let duration = null;
+      if (status === 'warning') {
+        reason = prompt('Enter disciplinary warning reason:') || '';
+        if (!reason.trim()) return;
+      } else if (status === 'suspended') {
+        const durStr = prompt('Suspension duration in days (e.g. 3, 7, 14):', '7');
+        if (!durStr) return;
+        duration = parseInt(durStr, 10);
+        if (isNaN(duration) || duration < 1) {
+          ZCNotify?.error('Please enter a valid positive number of days.');
+          return;
+        }
+        reason = prompt('Enter reason for suspension:') || '';
+        if (!reason.trim()) return;
+      } else if (status === 'blocked') {
+        if (!confirm('Are you sure you want to BLOCK this student from dorm laundry access?')) return;
+        reason = prompt('Enter reason for blocking account:') || '';
+        if (!reason.trim()) return;
+      } else if (status === 'none') {
+        if (!confirm('Clear penalty and reinstate this student to normal status?')) return;
+        reason = 'Penalty cleared by staff';
+      }
+
+      try {
+        const c = await getSupabase();
+        const { error } = await c.rpc('staff_set_student_penalty', {
+          p_student_id: userId,
+          p_penalty_status: status,
+          p_reason: reason,
+          p_duration_days: duration
+        });
+        if (error) throw error;
+        ZCNotify?.success(`Updated student penalty to: ${status.toUpperCase()}. Student notified.`);
+        loadDormStudents();
+      } catch (err) {
+        ZCNotify?.error(err.message || 'Could not update penalty.');
+      }
+    }
+  </script>
+</body>
+</html>

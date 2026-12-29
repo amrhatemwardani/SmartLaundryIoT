@@ -97,7 +97,6 @@
         <a href="approvals.html"><span class="ico">&#10003;</span><span class="label">Student Approvals</span></a>
         <a href="support-admin.html"><span class="ico">&#9993;</span><span class="label">Support Queue</span></a>
         <a href="supervisor.html#events"><span class="ico">&#8779;</span><span class="label">Door Events</span></a>
-        <a href="audit.html"><span class="ico">&#8779;</span><span class="label">Activity Log</span></a>
       </nav>
     </div>
     <div class="side-bottom">
@@ -231,7 +230,6 @@
     <div class="tab-bar">
       <button class="tab-btn active" onclick="switchModalTab('tabBookings', this)">▣ Wash Bookings &amp; Tickets (<span id="modalBookingsCount">0</span>)</button>
       <button class="tab-btn" onclick="switchModalTab('tabSupport', this)">✉ Support Inquiries (<span id="modalSupportCount">0</span>)</button>
-      <button class="tab-btn" onclick="switchModalTab('tabAudits', this)">⚖ Disciplinary &amp; Audit Log (<span id="modalAuditsCount">0</span>)</button>
     </div>
 
     <!-- TAB 1: WASH BOOKINGS & TICKETS -->
@@ -245,13 +243,6 @@
     <div class="tab-pane" id="tabSupport">
       <div id="modalSupportList" style="display:grid;gap:8px">
         <div style="text-align:center;padding:20px;color:var(--muted)">Loading support inquiries&hellip;</div>
-      </div>
-    </div>
-
-    <!-- TAB 3: DISCIPLINARY / AUDIT LOG -->
-    <div class="tab-pane" id="tabAudits">
-      <div id="modalAuditsList" style="display:grid;gap:8px">
-        <div style="text-align:center;padding:20px;color:var(--muted)">Loading disciplinary events&hellip;</div>
       </div>
     </div>
 
@@ -350,7 +341,7 @@
     const tbody = document.getElementById('studentTableBody');
     tbody.innerHTML = '<tr><td colspan="8" style="text-align:center;padding:30px;color:var(--muted)">Loading student directory&hellip;</td></tr>';
     try {
-      const c = await window.ZCSupabase.ready();
+      const c = await getSupabaseSafe();
       const { data, error } = await c.rpc('staff_list_dorm_students', { p_dorm_class: null });
       if(error) throw error;
       studentsCache = data || [];
@@ -454,10 +445,9 @@
     document.getElementById('modalStudentEmail').textContent = 'Fetching from server…';
     document.getElementById('modalBookingsList').innerHTML = '<div style="text-align:center;padding:20px;color:var(--muted)">Loading laundry tickets…</div>';
     document.getElementById('modalSupportList').innerHTML = '<div style="text-align:center;padding:20px;color:var(--muted)">Loading inquiries…</div>';
-    document.getElementById('modalAuditsList').innerHTML = '<div style="text-align:center;padding:20px;color:var(--muted)">Loading history…</div>';
 
     try {
-      const c = await window.ZCSupabase.ready();
+      const c = await getSupabaseSafe();
       const { data, error } = await c.rpc('staff_get_student_activity', { p_student_id: studentId });
       if(error) throw error;
 
@@ -490,11 +480,6 @@
       const support = data.support_tickets || [];
       document.getElementById('modalSupportCount').textContent = support.length;
       drawSupportList(support);
-
-      // 3. Draw Audits
-      const audits = data.audit_events || [];
-      document.getElementById('modalAuditsCount').textContent = audits.length;
-      drawAuditsList(audits);
 
     } catch(err){
       document.getElementById('modalStudentName').textContent = 'Error loading student';
@@ -573,32 +558,12 @@
     });
   }
 
-  function drawAuditsList(audits){
-    const container = document.getElementById('modalAuditsList');
-    container.replaceChildren();
-
-    if(!audits.length){
-      container.innerHTML = '<div style="text-align:center;padding:24px;color:var(--muted);background:#f9fbf9;border-radius:10px">No disciplinary records or penalties recorded for this student.</div>';
-      return;
+  async function getSupabaseSafe(){
+    for(let i = 0; i < 40 && !window.ZCSupabase; i++){
+      await new Promise(r => setTimeout(r, 50));
     }
-
-    audits.forEach(a => {
-      const card = document.createElement('div');
-      card.style.cssText = 'background:#fff;border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin-bottom:6px;display:flex;align-items:center;justify-content:space-between;gap:10px';
-      const time = new Date(a.created_at).toLocaleString([], { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' });
-
-      card.innerHTML = `
-        <div>
-          <b style="font-size:11px;color:#c94a29">${escHtml(a.action.replaceAll('_', ' ').toUpperCase())}</b>
-          <div style="font-size:10px;color:var(--muted);margin-top:2px">Reason: ${escHtml(a.reason || 'Staff action')}</div>
-        </div>
-        <div style="font-size:10px;color:var(--muted);text-align:right">
-          <div>By ${escHtml(a.actor_role || 'Staff')}</div>
-          <time>${time}</time>
-        </div>
-      `;
-      container.appendChild(card);
-    });
+    if(!window.ZCSupabase) throw new Error('Account service is still loading. Please retry.');
+    return window.ZCSupabase.ready();
   }
 
   function switchModalTab(tabId, btn){
@@ -730,7 +695,7 @@
     const btn = document.getElementById('btnSubmitPenalty');
     btn.disabled = true; btn.textContent = 'Applying…';
     try {
-      const c = await window.ZCSupabase.ready();
+      const c = await getSupabaseSafe();
       const result = await c.rpc('staff_set_student_penalty', {
         p_student_id: userId,
         p_penalty_status: penStatus,

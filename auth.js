@@ -55,16 +55,50 @@
       if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',hydrate,{once:true});else hydrate();
     }catch(error){sessionStorage.removeItem(SESSION_KEY);console.error('Secure sign-in could not be checked:',error);location.replace('login.html?auth=setup')}
   }
-  function guardPage(){
-    const file=location.pathname.split('/').pop().toLowerCase();
-    const required=(file==='student.html'||file==='payment-result.html')?'student'
+  function clearClientAuthStorage(){
+    sessionStorage.removeItem(SESSION_KEY);
+    try{
+      Object.keys(sessionStorage).forEach(k=>{if(k.startsWith('sb-'))sessionStorage.removeItem(k)});
+      Object.keys(localStorage).forEach(k=>{if(k.startsWith('sb-'))localStorage.removeItem(k)});
+    }catch{}
+  }
+  function getRequiredRoleForFile(file){
+    return (file==='student.html'||file==='payment-result.html')?'student'
       : (file==='supervisor.html'||file==='supervisor-schedule.html'||file==='supervisor-students.html')?'supervisor'
       : (file==='approvals.html'||file==='support-admin.html')?'staff'
       : (file==='admin.html'||file.startsWith('admin-'))?'admin'
       : file==='audit.html'?'any':null;
+  }
+  function guardPage(){
+    const file=location.pathname.split('/').pop().toLowerCase();
+    const required=getRequiredRoleForFile(file);
     if(required)validatePage(required,file);
   }
-  async function logout(){const s=readSession();try{if(!window.ZCSupabase)await loadClientScript();const client=await window.ZCSupabase?.ready();if(client){const {data:{user}}=await client.auth.getUser();try{await window.unregisterFirebasePush?.(client,user?.id)}catch{}/* audit is best-effort: missing role or network error must not block signOut */try{await client.rpc('record_user_audit',{p_action:'logout',p_details:'Signed out'})}catch{}await client.auth.signOut()}}catch{}sessionStorage.removeItem(SESSION_KEY);location.href=`logout.html${s?`?role=${encodeURIComponent(s.role)}`:''}`}
+  window.addEventListener('pageshow',event=>{
+    const file=location.pathname.split('/').pop().toLowerCase();
+    if(!getRequiredRoleForFile(file))return;
+    if(event.persisted || !currentSession()){
+      document.documentElement.style.visibility='hidden';
+      clearClientAuthStorage();
+      location.replace(`login.html?next=${encodeURIComponent(file)}`);
+    }
+  });
+  async function logout(){
+    const s=readSession();
+    try{
+      if(!window.ZCSupabase)await loadClientScript();
+      const client=await window.ZCSupabase?.ready();
+      if(client){
+        const {data:{user}}=await client.auth.getUser();
+        try{await window.unregisterFirebasePush?.(client,user?.id)}catch{}
+        /* audit is best-effort: missing role or network error must not block signOut */
+        try{await client.rpc('record_user_audit',{p_action:'logout',p_details:'Signed out'})}catch{}
+        await client.auth.signOut({scope:'local'});
+      }
+    }catch{}
+    clearClientAuthStorage();
+    location.replace(`logout.html${s?`?role=${encodeURIComponent(s.role)}`:''}`);
+  }
   function auditLog(role,actor,action,detail){writeAudit(role,actor,action,detail)}
   function getAudit(){try{return JSON.parse(localStorage.getItem(AUDIT_KEY)||'[]')}catch{return[]}}
   window.WashdayAuth={readSession,currentSession,startSession,logout,auditLog,getAudit,redirectFor};
